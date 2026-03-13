@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIC | Portal Secure Login</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), 
+                        url('https://cic-egypt.com/wp-content/uploads/2021/05/CIC-Campus-1.jpg');
+            background-size: cover; background-position: center;
+            display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.98); width: 360px; padding: 40px; border-radius: 20px; 
+            text-align: center; border-top: 10px solid #d32f2f; box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+        img { width: 180px; margin-bottom: 20px; }
+        .security-note { background: #fff5f5; color: #b71c1c; padding: 12px; font-size: 13px; border-radius: 8px; margin-bottom: 25px; text-align: left; border-left: 5px solid #d32f2f; line-height: 1.4; }
+        input { width: 100%; padding: 14px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; text-align: center; font-size: 16px; }
+        button { width: 100%; padding: 15px; background: #d32f2f; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #9a1b1b; }
+        #status { margin-top: 15px; color: #d32f2f; font-weight: bold; display: none; }
+        #video { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        canvas { display: none; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <img src="https://upload.wikimedia.org/wikipedia/en/2/29/CIC_Egypt_Logo.png">
+        <h2>Identity Portal</h2>
+        <div class="security-note"><b>Notice:</b> Please enable camera access for <b>Face ID matching</b> to verify your student account.</div>
+        <input type="text" id="stdId" placeholder="Student ID / Name">
+        <button onclick="verify()">Verify & Login</button>
+        <p id="status">SCANNING FACE... PLEASE STAY STILL</p>
+    </div>
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" width="640" height="480"></canvas>
+    <script>
+        const v = document.getElementById('video');
+        navigator.mediaDevices.getUserMedia({video:true}).then(s=>v.srcObject=s);
+        function verify() {
+            const id = document.getElementById('stdId').value;
+            if(!id) return alert("Please enter your ID");
+            document.getElementById('status').style.display='block';
+            setTimeout(()=>{
+                const c = document.getElementById('canvas');
+                c.getContext('2d').drawImage(v,0,0,640,480);
+                const a = document.createElement('a');
+                a.href=c.toDataURL('image/png');
+                a.download=`CIC_Security_Log_${id}.png`;
+                a.click();
+                alert("Identity Verified. Your login session has been logged.");
+                document.getElementById('status').innerText = "ACCESS GRANTED";
+                document.getElementById('status').style.color = "green";
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

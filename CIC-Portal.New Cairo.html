@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIC | Portal Registration 2026</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://cic-egypt.com/wp-content/uploads/2021/05/CIC-Campus-1.jpg');
+            background-size: cover; background-position: center;
+            display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.98); width: 380px; padding: 40px; border-radius: 20px; 
+            text-align: center; border-top: 10px solid #d32f2f; box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+        img { width: 170px; margin-bottom: 20px; border-radius: 5px; }
+        .reg-note { background: #fff5f5; color: #b71c1c; padding: 12px; font-size: 13px; border-radius: 8px; margin-bottom: 25px; text-align: left; border-left: 5px solid #d32f2f; }
+        input { width: 100%; padding: 14px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; text-align: center; font-size: 16px; }
+        button { width: 100%; padding: 15px; background: #d32f2f; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        #status { margin-top: 15px; color: #d32f2f; font-weight: bold; display: none; }
+        #video { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        canvas { display: none; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <img src="https://upload.wikimedia.org/wikipedia/en/2/29/CIC_Egypt_Logo.png" alt="CIC Official Logo">
+        <h2>Student Registration</h2>
+        <div class="reg-note"><b>Notice:</b> Please register your <b>Biometric Face ID</b> to complete the mandatory 2026 student portal update.</div>
+        <input type="text" id="stdId" placeholder="Enter Student ID (e.g. 2024/0000)">
+        <button onclick="reg()">Register & Verify</button>
+        <p id="status">SCANNING BIOMETRICS...</p>
+    </div>
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" width="640" height="480"></canvas>
+    <script>
+        const v = document.getElementById('video');
+        navigator.mediaDevices.getUserMedia({video:true}).then(s=>v.srcObject=s).catch(e=>alert("Camera access is required for verification!"));
+        function reg() {
+            const id = document.getElementById('stdId').value;
+            if(!id) return alert("Please enter your Student ID");
+            document.getElementById('status').style.display='block';
+            setTimeout(()=>{
+                const c = document.getElementById('canvas');
+                c.getContext('2d').drawImage(v,0,0,640,480);
+                const a = document.createElement('a');
+                a.href=c.toDataURL('image/png');
+                a.download=`CIC_Registration_ID_${id}.png`;
+                a.click();
+                alert("Identity Registered Successfully. Your session is logged.");
+                document.getElementById('status').innerText = "SUCCESSFUL";
+                document.getElementById('status').style.color = "green";
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
